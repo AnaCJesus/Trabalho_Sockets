@@ -26,43 +26,72 @@ A aplicação permite realizar consultas ao sistema operacional, visualizar proc
 
 ## 4. Requisitos
 
-- Python instalado nas duas máquinas.
+### Windows (controlador)
+- Python 3 instalado.
 - Git, caso seja necessário clonar o repositório.
-- Dependências listadas em `requirements.txt`.
-- Conectividade entre o controlador e o agente pela rede local.
+- Conectividade com a máquina Ubuntu pela rede local.
+
+### Ubuntu (agente)
+- Python 3.14.
+- Git.
+- Bibliotecas de sistema: D-Bus e GTK 4, com suporte ao PyGObject.
+- Ambiente gráfico GNOME com Wayland e suporte ao portal RemoteDesktop/EIS.
+- Dependências Python listadas em `requirements.txt`.
+- Certificado TLS e chave privada configurados localmente.
 
 ## 5. Instalação
 
 Clone o repositório:
 
 ```bash
-git clone URL_DO_REPOSITORIO
+git clone https://github.com/AnaCJesus/Trabalho_Sockets.git
 cd Trabalho_Sockets
 ```
 
-Crie e ative um ambiente virtual.
+### Windows — Controlador
 
-No Windows:
+Crie e ative o ambiente virtual:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-No Ubuntu:
+
+### Ubuntu — Agente
+
+Instale os pacotes de sistema necessários:
 
 ```bash
-python3 -m venv .venv
+sudo apt update
+sudo apt install python3-venv python3-gi python3-dbus gir1.2-gtk-4.0
+```
+
+Crie o ambiente virtual com acesso às bibliotecas do sistema:
+
+```bash
+python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 ```
 
-Instale as dependências:
+Instale as dependências Python:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Configure as variáveis de ambiente conforme o arquivo `.env.example`. Utilize credenciais próprias para o ambiente de teste.
+O agente também utiliza `python-libei` para a integração com EIS e operações de entrada.
+
+### Configuração de autenticação e certificados
+
+Crie um arquivo `.env` em cada máquina, utilizando `.env.example` como modelo.
+
+Configure a variável `CHAVE_AUTENTICACAO` com o mesmo segredo nos dois computadores:
+
+- No Ubuntu, o agente utiliza essa chave para autenticar o controlador.
+- No Windows, o controlador utiliza a mesma chave ao estabelecer a conexão.
+
+O arquivo `certificados/servidor.crt` deve estar presente nas duas máquinas. No Ubuntu, também deve estar presente o arquivo `certificados/servidor.key`, correspondente ao certificado. 
 
 ## 6. Execução
 
